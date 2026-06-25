@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wyle clan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --text: #e0e0e0;
+    --muted: #555;
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+  }
+
+  .bg {
+    position: fixed;
+    inset: 0;
+    background-image: url('bg.jpg');
+    background-size: cover;
+    background-position: center;
+    filter: blur(18px) brightness(0.3);
+    transform: scale(1.05);
+    z-index: 0;
+  }
+
+  body > *:not(.bg):not(#splash) {
+    position: relative;
+    z-index: 1;
+  }
+
+  body {
+    padding: 48px 16px 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-box {
+    width: 220px;
+    height: 220px;
+    border-radius: 36px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  header h1 {
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    color: #666;
+    text-transform: uppercase;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.25s var(--ease), background 0.25s var(--ease), transform 0.2s var(--ease);
+    cursor: pointer;
+    animation: cardIn 0.4s var(--ease) both;
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: #1a1a1a;
+  }
+
+  .info {
+    text-align: center;
+    width: 100%;
+  }
+
+  .name {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .role {
+    font-size: 0.66rem;
+    font-weight: 300;
+    color: var(--muted);
+    margin-top: 3px;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .links {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  .link-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    position: relative;
+  }
+
+  .link-icon svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    font-size: 0.62rem;
+    font-weight: 300;
+    color: #666;
+    letter-spacing: 0.04em;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-online  { background: #3ba55d; box-shadow: 0 0 5px #3ba55d88; }
+  .dot-offline { background: #4f545c; }
+
+  footer {
+    margin-top: 48px;
+    font-size: 0.65rem;
+    color: #333;
+    letter-spacing: 0.12em;
+  }
+
+  .card:hover {
+    border-color: rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.07);
+    transform: translateY(-2px);
+    box-shadow: 0 0 18px rgba(255,255,255,0.06), 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .link-icon:hover {
+    border-color: rgba(255,255,255,0.2);
+    color: #ccc;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .link-icon::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20,20,20,0.92);
+    color: #ccc;
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    padding: 3px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .link-icon:hover::after { opacity: 1; }
+
+  a[href="#"] { pointer-events: none; opacity: 0.25; cursor: default; }
+
+  .desc {
+    font-size: 0.72rem;
+    color: #555;
+    letter-spacing: 0.05em;
+    text-align: center;
+    max-width: 280px;
+    line-height: 1.6;
+    margin-top: -4px;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card:nth-child(1)  { animation-delay: 0.05s; }
+  .card:nth-child(2)  { animation-delay: 0.10s; }
+  .card:nth-child(3)  { animation-delay: 0.15s; }
+  .card:nth-child(4)  { animation-delay: 0.20s; }
+  .card:nth-child(5)  { animation-delay: 0.25s; }
+  .card:nth-child(6)  { animation-delay: 0.30s; }
+  .card:nth-child(7)  { animation-delay: 0.35s; }
+  .card:nth-child(8)  { animation-delay: 0.40s; }
+  .card:nth-child(9)  { animation-delay: 0.45s; }
+  .card:nth-child(10) { animation-delay: 0.50s; }
+  .card:nth-child(11) { animation-delay: 0.55s; }
+  .card:nth-child(12) { animation-delay: 0.60s; }
+  .card:nth-child(13) { animation-delay: 0.65s; }
+  .card:nth-child(14) { animation-delay: 0.70s; }
+  .card:nth-child(15) { animation-delay: 0.75s; }
+  .card:nth-child(16) { animation-delay: 0.80s; }
+
+  #splash {
+    position: fixed;
+    inset: 0;
+    background: #0a0a0a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    gap: 10px;
+    transition: opacity 0.7s ease;
+  }
+  #splash.fade-out { opacity: 0; pointer-events: none; }
+
+  .splash-label {
+    font-size: 1.05rem;
+    font-weight: 300;
+    letter-spacing: 0.32em;
+    color: #555;
+    text-transform: lowercase;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+  }
+  .splash-line {
+    width: 0;
+    height: 1px;
+    background: #2e2e2e;
+    transition: width 0.6s ease;
+  }
+  .splash-sub {
+    font-size: 0.62rem;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    color: #2e2e2e;
+    text-transform: lowercase;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div id="splash">
+  <span class="splash-label" id="spl-text">welcome to wyle</span>
+  <div class="splash-line" id="spl-line"></div>
+  <span class="splash-sub" id="spl-sub">clan</span>
+</div>
+
+<header>
+  <div class="logo-box">
+    <img src="banner-logo.jpg" alt="logo">
+  </div>
+  <h1>wyle clan</h1>
+  <p class="desc">Wyle tidak dibangun untuk dikenang. Ia lahir dalam kesunyian, tumbuh dalam bayangan, dan bertahan melalui loyalitas yang tak tergoyahkan. Saat dunia sibuk mencari pahlawan dan penjahat, Wyle tetap berada di antara keduanya—tak terlihat, tak tersentuh, dan selalu mengawasi.</p>
+</header>
+
+<div class="grid">
+
+  <!-- Card 1 -->
+  <div class="card">
+    <img class="avatar" src="avatar-1.jpg" alt="Itsuto">
+    <div class="info">
+      <div class="name">Itsuto</div>
+      <div class="role">ketua</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@itsutowylee" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@itsutowylee">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 2 -->
+  <div class="card">
+    <img class="avatar" src="avatar-2.jpg" alt="Scatheey">
+    <div class="info">
+      <div class="name">Scatheey</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Desktop</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@scatheey" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@scatheey">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 3 -->
+  <div class="card">
+    <img class="avatar" src="avatar-3.jpg" alt="Frenzy">
+    <div class="info">
+      <div class="name">Frenzy</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Desktop</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@username_ibr4" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@username_ibr4">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 4 -->
+  <div class="card">
+    <img class="avatar" src="avatar-4.jpg" alt="Vissh">
+    <div class="info">
+      <div class="name">Vissh</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@4vissh" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@4vissh">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 5 -->
+  <div class="card">
+    <img class="avatar" src="avatar-5.jpg" alt="Arjun">
+    <div class="info">
+      <div class="name">Arjun</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Desktop</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@arjunnzz_" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@arjunnzz_">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 6 -->
+  <div class="card">
+    <img class="avatar" src="avatar-6.jpg" alt="Ferozz">
+    <div class="info">
+      <div class="name">Ferozz</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@lucikagenou" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@lucikagenou">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 7 -->
+  <div class="card">
+    <img class="avatar" src="avatar-7.jpg" alt="Ifaan">
+    <div class="info">
+      <div class="name">Ifaan</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@ifaanmc0" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@ifaanmc0">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 8 -->
+  <div class="card">
+    <img class="avatar" src="avatar-8.jpg" alt="Sunshine">
+    <div class="info">
+      <div class="name">Sunshine</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@abiulohyaa" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@abiulohyaa">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 9 -->
+  <div class="card">
+    <img class="avatar" src="avatar-9.jpg" alt="Dirgafang">
+    <div class="info">
+      <div class="name">Dirgafang</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@dirga_fang" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@dirga_fang">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 10 -->
+  <div class="card">
+    <img class="avatar" src="avatar-10.jpg" alt="Apollo">
+    <div class="info">
+      <div class="name">Apollo</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@adonis.96969" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@adonis.96969">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 11 -->
+  <div class="card">
+    <img class="avatar" src="avatar-11.jpg" alt="Gixxy">
+    <div class="info">
+      <div class="name">Gixxy</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@gixxyzmc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@gixxyzmc">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 12 -->
+  <div class="card">
+    <img class="avatar" src="avatar-12.jpg" alt="Somee">
+    <div class="info">
+      <div class="name">Somee</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@drsomeeee" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@drsomeeee">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 13 -->
+  <div class="card">
+    <img class="avatar" src="avatar-13.jpg" alt="Robi">
+    <div class="info">
+      <div class="name">Robi</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@robifirdaus20" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@robifirdaus20">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 14 -->
+  <div class="card">
+    <img class="avatar" src="avatar-14.jpg" alt="Deylonee">
+    <div class="info">
+      <div class="name">Deylonee</div>
+      <div class="role">member</div>
+      <div class="status"><span class="status-dot dot-online"></span>Mobile</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="https://www.tiktok.com/@shimadachisakura" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="@shimadachisakura">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 15 -->
+  <div class="card">
+    <img class="avatar" src="avatar-15.jpg" alt="Orang 15">
+    <div class="info">
+      <div class="name">None</div>
+      <div class="role">none</div>
+      <div class="status"><span class="status-dot dot-offline"></span>None</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="TikTok">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 16 -->
+  <div class="card">
+    <img class="avatar" src="avatar-16.jpg" alt="Orang 16">
+    <div class="info">
+      <div class="name">None</div>
+      <div class="role">none</div>
+      <div class="status"><span class="status-dot dot-offline"></span>None</div>
+    </div>
+    <div class="links">
+      <a class="link-icon" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tooltip="TikTok">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.75a4.85 4.85 0 01-1.01-.06z"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<footer>— wyle clan —</footer>
+
+<script>
+(function(){
+  var t=document.getElementById('spl-text');
+  var l=document.getElementById('spl-line');
+  var s=document.getElementById('spl-sub');
+  var sp=document.getElementById('splash');
+  setTimeout(function(){ t.style.opacity='1'; },300);
+  setTimeout(function(){ l.style.width='44px'; },550);
+  setTimeout(function(){ s.style.opacity='1'; },750);
+  setTimeout(function(){
+    sp.classList.add('fade-out');
+    setTimeout(function(){ sp.style.display='none'; },750);
+  },2300);
+})();
+</script>
+</body>
+</html>
